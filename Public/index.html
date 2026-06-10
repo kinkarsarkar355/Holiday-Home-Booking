@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tata Power | Holiday Home Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .view-hidden { display: none !important; }
+
+        .dropdown-enter { opacity: 0; transform: scale(0.95) translateY(-10px); }
+        .dropdown-enter-active { opacity: 1; transform: scale(1) translateY(0); transition: opacity 200ms ease-out, transform 200ms ease-out; }
+        .dropdown-exit { opacity: 0; transform: scale(0.95) translateY(-10px); transition: opacity 150ms ease-in, transform 150ms ease-in; pointer-events: none; }
+        
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast-enter { animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        input:focus, select:focus { outline: none; }
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="relative w-full min-h-[100dvh] bg-slate-900 overflow-x-hidden">
+    
+    <div class="fixed inset-0 z-0 pointer-events-none bg-slate-900">
+        <img src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&q=80&w=1920&h=1080" 
+             alt="Luxury Retreat Background" 
+             class="w-full h-full object-cover object-center"
+             onerror="this.style.display='none'">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/40 to-slate-900/80"></div>
+    </div>
+
+    <header class="w-full px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between bg-white/80 backdrop-blur-2xl shadow-sm fixed top-0 left-0 z-50 border-b border-white/40">
+        <div class="flex items-center group cursor-pointer" onclick="navigate('home')">
+            <div class="bg-white p-1.5 rounded-xl shadow-sm mr-3 sm:mr-4 border border-slate-100 transition-transform group-hover:scale-105">
+                <img src="https://opportunitytrack.in/wp-content/uploads/2021/06/Tata-Power.jpg" 
+                     alt="Tata Logo" 
+                     class="h-6 sm:h-8 w-auto object-contain mix-blend-multiply"
+                     onerror="this.src='https://placehold.co/150x50/ffffff/000000?text=Tata+Power'">
+            </div>
+            <div class="hidden sm:block h-6 w-px bg-slate-300 mx-2"></div>
+            <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 group-hover:text-blue-700 transition-colors ml-1 sm:ml-2 tracking-tight">
+                Holiday Homes
+            </h1>
+        </div>
+
+        <nav class="hidden md:flex items-center space-x-1 border border-slate-200/60 bg-white/50 backdrop-blur-md rounded-full px-1.5 py-1.5 shadow-inner absolute left-1/2 transform -translate-x-1/2">
+            <a href="#" onclick="navigate('home')" class="nav-link px-4 py-1.5 text-sm font-semibold text-blue-700 bg-white rounded-full shadow-sm border border-slate-100 transition-all" data-target="home">Home</a>
+            <a href="#" onclick="navigate('home', true)" class="nav-link px-4 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 rounded-full transition-all" data-target="destinations">Destinations</a>
+            <a href="#" onclick="navigate('trips')" id="nav-trips" class="nav-link px-4 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 rounded-full transition-all view-hidden" data-target="trips">My Trips</a>
+            <a href="#" onclick="navigate('admin')" id="nav-admin" class="nav-link px-4 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 rounded-full transition-all view-hidden" data-target="admin">Admin Portal</a>
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div id="auth-out-desktop" class="hidden md:flex items-center gap-2">
+                <button onclick="openAuthModal('login')" class="px-4 py-1.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-full hover:bg-slate-50 transition-all shadow-sm">Log in</button>
+                <button onclick="openAuthModal('signup')" class="px-4 py-1.5 text-sm font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-all shadow-md">Sign up</button>
+            </div>
+
+            <div id="auth-in-desktop" class="hidden md:flex items-center gap-3">
+                <button class="flex items-center gap-2 hover:bg-slate-50 p-1 pr-3 rounded-full border border-transparent hover:border-slate-200 transition-all cursor-pointer bg-white shadow-sm">
+                    <img id="desktop-avatar" src="https://ui-avatars.com/api/?name=Employee&background=0284c7&color=fff" alt="User Profile" class="w-8 h-8 rounded-full border-2 border-slate-100 object-cover">
+                    <span id="header-user-name" class="text-sm font-semibold text-slate-700">Employee</span>
+                </button>
+            </div>
+
+            <div class="relative">
+                <button id="menuButton" class="w-10 h-10 flex flex-col items-center justify-center space-y-[4px] text-slate-600 hover:text-blue-600 focus:outline-none transition-all rounded-full bg-white shadow-sm border border-slate-200 hover:border-blue-300 hover:bg-blue-50 focus:ring-2 focus:ring-blue-100">
+                    <span class="block w-4 h-[2px] bg-current rounded-full"></span>
+                    <span class="block w-4 h-[2px] bg-current rounded-full"></span>
+                    <span class="block w-4 h-[2px] bg-current rounded-full"></span>
+                </button>
+                
+                <div id="dropdownMenu" class="dropdown-enter absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 origin-top-right hidden">
+                    <div id="auth-out-mobile" class="md:hidden px-4 py-3 border-b border-slate-50 mb-1 space-y-2">
+                        <button onclick="openAuthModal('signup')" class="w-full px-4 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-all shadow-sm text-center">Sign up</button>
+                        <button onclick="openAuthModal('login')" class="w-full px-4 py-2.5 text-sm font-bold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-all shadow-sm text-center">Log in</button>
+                    </div>
+
+                    <div id="auth-in-mobile" class="hidden px-4 py-3 border-b border-slate-50 mb-1 flex items-center gap-3">
+                        <img id="mobile-avatar" src="https://ui-avatars.com/api/?name=User&background=0284c7&color=fff" alt="User" class="w-10 h-10 rounded-full border border-slate-200">
+                        <div>
+                            <p id="mobile-user-role" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Employee Portal</p>
+                            <p id="mobile-user-name" class="text-sm font-bold text-slate-800 truncate">User</p>
+                        </div>
+                    </div>
+
+                    <div class="md:hidden">
+                        <a href="#" onclick="navigate('home')" class="flex items-center px-4 py-2.5 text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-700 font-medium transition-colors">🏠 Home</a>
+                        <a href="#" onclick="navigate('home', true)" class="flex items-center px-4 py-2.5 text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-700 font-medium transition-colors">🗺️ Destinations</a>
+                        <a href="#" onclick="navigate('trips')" id="mobile-nav-trips" class="hidden flex items-center px-4 py-2.5 text-sm text-slate-600 hover:bg-blue-50 hover:text-blue-700 font-medium transition-colors">📅 My Trips</a>
+                        <div class="border-t border-slate-100 my-1"></div>
+                    </div>
+                    
+                    <div id="mobile-nav-admin" class="hidden border-t border-slate-100 mt-1 pt-1">
+                        <a href="#" onclick="navigate('admin')" class="flex items-center px-4 py-2.5 text-sm text-slate-800 hover:bg-slate-100 font-semibold transition-colors">🛡️ Admin Portal</a>
+                    </div>
+
+                    <div id="auth-logout-mobile" class="hidden border-t border-slate-100 mt-1 pt-1">
+                        <a href="#" onclick="handleLogout()" class="flex items-center px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 font-medium transition-colors">🚪 Sign Out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="app-container" class="relative z-10 w-full">
+
+        <div id="view-home" class="page-view">
+            <main class="relative min-h-[100dvh] flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-16">
+                <div class="text-center mb-8 animate-fade-up">
+                    <span class="inline-block py-1 px-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-semibold tracking-widest uppercase mb-4 shadow-sm">Exclusive Employee Retreats</span>
+                    <h2 class="text-4xl sm:text-5xl md:text-6xl font-bold text-white drop-shadow-lg mb-4 tracking-tight">Find Your Perfect Getaway</h2>
+                    <p class="text-slate-200 text-lg sm:text-xl max-w-2xl mx-auto drop-shadow-md font-light">Discover premium company holiday homes designed for your relaxation and well-being.</p>
+                </div>
+
+                <div class="animate-fade-up w-full px-2 sm:px-4" style="animation-delay: 0.2s;">
+                    <div class="bg-white rounded-full shadow-2xl p-1.5 sm:p-2 flex items-center border border-slate-100 max-w-2xl w-full mx-auto transition-transform hover:shadow-3xl">
+                        <div class="flex-grow px-4 sm:px-6 py-2 hover:bg-slate-50 rounded-l-full transition-colors cursor-text">
+                            <label class="block text-[10px] sm:text-xs font-bold text-slate-800 uppercase tracking-wide">Where to?</label>
+                            <input type="text" id="searchInput" placeholder="Search destinations, resorts..." class="w-full bg-transparent text-slate-600 placeholder-slate-400 text-base mt-0.5 truncate focus:outline-none">
+                        </div>
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 sm:px-6 py-3 sm:py-4 rounded-full shadow-md transition-all transform hover:scale-105 ml-1 sm:ml-2 flex items-center justify-center flex-shrink-0">
+                            <span class="text-lg sm:text-xl leading-none">🔍</span>
+                            <span class="ml-2 font-semibold hidden sm:block">Search</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-16 animate-fade-up" style="animation-delay: 0.4s;">
+                    <a href="#resorts" class="text-white/80 hover:text-white flex flex-col items-center transition-colors">
+                        <span class="text-sm font-medium mb-2 tracking-wide uppercase">Explore Resorts</span>
+                        <span class="text-2xl animate-bounce">↓</span>
+                    </a>
+                </div>
+            </main>
+
+            <section id="resorts" class="relative z-20 w-full pt-20 pb-24 bg-slate-900/30 backdrop-blur-sm border-t border-white/10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight drop-shadow-lg">Featured Properties</h2>
+                        <p class="text-lg text-slate-200 max-w-2xl mx-auto drop-shadow-md">Explore premium Tata Power holiday homes. Read reviews and find your next perfect getaway.</p>
+                    </div>
+
+                    <div id="resorts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                </div>
+            </section>
+        </div>
+
+        <div id="view-resort" class="page-view view-hidden relative z-20 bg-slate-50 min-h-[100dvh] pt-24 pb-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <button onclick="navigate('home', true)" class="mb-6 text-blue-600 hover:text-blue-800 font-semibold flex items-center transition-colors">
+                    <span class="mr-2">←</span> Back to Destinations
+                </button>
+                
+                <div class="mb-6">
+                    <h2 id="detail-title" class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Loading...</h2>
+                    <p id="detail-location-rating" class="text-slate-600 mt-2 flex items-center text-sm sm:text-base">
+                        📍 <span id="detail-loc-text" class="ml-1">Loading...</span> 
+                        <span class="mx-3 text-slate-300">|</span> 
+                        <span class="text-amber-500 mr-1">★</span> <span id="detail-rating-text" class="font-bold text-slate-800">5.0</span>
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10 h-auto md:h-[30rem]">
+                    <div class="md:col-span-3 h-64 sm:h-96 md:h-full rounded-3xl overflow-hidden shadow-lg relative group bg-slate-800">
+                        <img id="detail-image-main" src="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.src='https://placehold.co/1200x600/1e293b/ffffff?text=Image+Unavailable'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent pointer-events-none"></div>
+                    </div>
+                    
+                    <div class="hidden md:flex flex-col gap-4 h-full">
+                        <div class="h-1/2 rounded-3xl overflow-hidden shadow-lg relative group bg-slate-800">
+                            <img id="detail-image-side1" src="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=Interior'">
+                        </div>
+                        <div class="h-1/2 rounded-3xl overflow-hidden shadow-lg relative group bg-slate-800">
+                            <img id="detail-image-side2" src="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=View'">
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white font-bold backdrop-blur-sm">View All Photos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-10">
+                    <div class="lg:w-2/3">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-4">About this property</h3>
+                        <p id="detail-desc" class="text-slate-600 leading-relaxed mb-10 text-lg font-light">Loading description...</p>
+                        
+                        <h3 class="text-2xl font-bold text-slate-900 mb-6">What this place offers</h3>
+                        <div id="detail-amenities" class="grid grid-cols-2 gap-y-4 gap-x-2 mb-10"></div>
+
+                        <div class="border-t border-slate-200 pt-10">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-8 flex items-center">
+                                <span class="text-amber-500 mr-2 text-3xl">★</span> Guest Reviews
+                            </h3>
+                            <div id="detail-reviews" class="space-y-6"></div>
+                        </div>
+                    </div>
+
+                    <div class="lg:w-1/3">
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 sticky top-28">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-1">Book your stay</h3>
+                            <p class="text-emerald-600 font-semibold mb-6 text-sm flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span> Fully Subsidized Benefit</p>
+                            
+                            <div class="space-y-4 mb-6">
+                                <div class="border border-slate-300 rounded-2xl overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+                                    <div class="flex border-b border-slate-300">
+                                        <div class="w-1/2 p-3 border-r border-slate-300">
+                                            <label class="block text-[10px] font-bold text-slate-800 uppercase tracking-wider">Check-in</label>
+                                            <input type="date" id="book-in" class="w-full text-sm outline-none mt-1 text-slate-700 bg-transparent">
+                                        </div>
+                                        <div class="w-1/2 p-3">
+                                            <label class="block text-[10px] font-bold text-slate-800 uppercase tracking-wider">Check-out</label>
+                                            <input type="date" id="book-out" class="w-full text-sm outline-none mt-1 text-slate-700 bg-transparent">
+                                        </div>
+                                    </div>
+                                    <div class="p-3">
+                                        <label class="block text-[10px] font-bold text-slate-800 uppercase tracking-wider">Guests</label>
+                                        <select id="book-guests" class="w-full text-sm outline-none mt-1 text-slate-700 bg-transparent">
+                                            <option value="1">1 Guest</option>
+                                            <option value="2">2 Guests</option>
+                                            <option value="3">3 Guests</option>
+                                            <option value="4">4+ Guests</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="processBooking()" id="confirm-booking-btn" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-lg shadow-blue-600/30 transition-all transform hover:-translate-y-0.5 text-lg">
+                                Request Reservation
+                            </button>
+                            <p class="text-xs text-center text-slate-500 mt-4">No payment required. Subject to HR verification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-trips" class="page-view view-hidden relative z-20 bg-slate-50 min-h-[100dvh] pt-24 pb-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-10">
+                    <h2 class="text-3xl font-bold text-slate-900">My Trips</h2>
+                    <p class="text-slate-600 mt-2">Manage your upcoming employee retreats and past stays.</p>
+                </div>
+
+                <div id="trips-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                
+                <div id="empty-trips" class="bg-white rounded-3xl border-2 border-dashed border-slate-200 p-12 text-center shadow-sm">
+                    <span class="text-6xl block mb-4">🧳</span>
+                    <h3 class="text-2xl font-bold text-slate-800">No trips booked yet</h3>
+                    <p class="text-slate-500 mt-2 mb-8 max-w-md mx-auto">Ready for your next offsite? Explore our premium corporate locations and request your dates.</p>
+                    <button onclick="navigate('home', true)" class="px-8 py-3 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition-colors shadow-lg">Explore Destinations</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-admin" class="page-view view-hidden relative z-20 bg-slate-50 min-h-[100dvh] pt-24 pb-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-900">Admin Dashboard</h2>
+                        <p class="text-slate-600 mt-2">System overview and property management.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-sm font-bold text-slate-500 uppercase tracking-wide">Portfolio Size</p>
+                        <p id="admin-property-count" class="text-4xl font-black text-slate-900 mt-2">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-sm font-bold text-slate-500 uppercase tracking-wide">Active Bookings</p>
+                        <p id="admin-booking-count" class="text-4xl font-black text-blue-600 mt-2">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-sm font-bold text-slate-500 uppercase tracking-wide">System Status</p>
+                        <p class="text-lg font-bold text-emerald-600 mt-2 flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-500 mr-2 animate-pulse"></span> Online</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
+                        <h3 class="font-bold text-slate-800">Recent Platform Activity</h3>
+                    </div>
+                    <div class="p-6 text-center text-slate-500 py-16" id="admin-activity-log">
+                        No recent bookings. Activity will appear here when employees book properties.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="auth-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity view-hidden">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all" onclick="event.stopPropagation()">
+            <div class="relative h-28 bg-slate-900 flex items-center justify-center">
+                <div class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&q=80&w=600')] bg-cover bg-center bg-slate-800"></div>
+                <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-white/70 hover:text-white transition-colors bg-white/10 rounded-full w-8 h-8 flex items-center justify-center">
+                    <span class="text-xl leading-none">&times;</span>
+                </button>
+                <div class="bg-white px-3 py-1.5 rounded-xl relative z-10 shadow-lg">
+                    <img src="https://opportunitytrack.in/wp-content/uploads/2021/06/Tata-Power.jpg" alt="Logo" class="h-8 object-contain" onerror="this.src='https://placehold.co/150x50/ffffff/000000?text=Tata+Power'">
+                </div>
+            </div>
+            
+            <div class="p-8">
+                <div id="auth-main-container">
+                    <h3 id="auth-title" class="text-2xl font-bold text-slate-900 mb-6 text-center">Welcome Back</h3>
+                    
+                    <form id="auth-form" onsubmit="handleAuth(event)">
+                        <div class="space-y-4">
+                            <div id="auth-name-field" class="hidden">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Full Name</label>
+                                <input type="text" id="auth-name" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all outline-none" placeholder="John Doe">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Work Email</label>
+                                <input type="email" id="auth-email" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all outline-none" placeholder="employee@tatapower.com">
+                                <p class="text-[10px] text-slate-500 mt-1">* Use 'admin' in email to login as Administrator</p>
+                            </div>
+                            <div id="auth-pass-field">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Password</label>
+                                <input type="password" id="auth-pass" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-all outline-none" placeholder="••••••••">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" id="auth-submit-btn" class="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-600/30 transition-all transform hover:-translate-y-0.5">
+                            Log in
+                        </button>
+                    </form>
+
+                    <div id="auth-footer" class="mt-6 text-center text-sm text-slate-600">
+                        <span id="auth-toggle-text">Don't have an account?</span> 
+                        <a href="#" onclick="toggleAuthMode()" id="auth-toggle-btn" class="font-bold text-blue-600 hover:text-blue-800 transition-colors">Sign up</a>
+                    </div>
+                </div>
+
+                <form id="verify-form" class="hidden text-center" onsubmit="handleVerify(event)">
+                    <div class="mb-6">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-blue-100">
+                            <span class="text-2xl">📱</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Check your device</h3>
+                        <p class="text-sm text-slate-500">We sent a prompt to your device. Tap "Yes, it's me" or enter the 4-digit code sent to <br><span id="verify-email-display" class="font-bold text-slate-800"></span></p>
+                    </div>
+                    
+                    <div class="flex justify-center gap-3 mb-8">
+                        <input type="number" pattern="[0-9]*" maxlength="1" class="otp-input w-12 h-14 text-center text-2xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                        <input type="number" pattern="[0-9]*" maxlength="1" class="otp-input w-12 h-14 text-center text-2xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                        <input type="number" pattern="[0-9]*" maxlength="1" class="otp-input w-12 h-14 text-center text-2xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                        <input type="number" pattern="[0-9]*" maxlength="1" class="otp-input w-12 h-14 text-center text-2xl font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                    </div>
+                    
+                    <button type="submit" id="verify-submit-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-slate-900/30 transition-all transform hover:-translate-y-0.5">
+                        Verify Code
+                    </button>
+                    <p class="mt-4 text-xs text-slate-500">Didn't receive it? <button type="button" onclick="showToast('Code Resent', 'A new code was sent to your email.')" class="text-blue-600 font-bold hover:underline">Resend email</button></p>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="push-prompt" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-[120] bg-white border border-slate-200 shadow-2xl rounded-2xl p-5 max-w-[90vw] sm:max-w-sm w-full transform transition-all translate-x-[120%] opacity-0">
+        <div class="flex items-start mb-4">
+            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-3 shrink-0"><span class="text-xl">🛡️</span></div>
+            <div>
+                <h4 class="text-sm font-bold text-slate-900">Sign-in attempt</h4>
+                <p class="text-xs text-slate-500 mt-1">Device: Windows PC<br>Location: Jamshedpur, IN<br>Just now</p>
+            </div>
+        </div>
+        <p class="text-base font-semibold text-slate-800 text-center mb-4">Is this you trying to sign in?</p>
+        <div class="flex gap-3">
+            <button onclick="rejectPush()" class="w-1/2 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition-colors">No, block</button>
+            <button onclick="approvePush()" class="w-1/2 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors shadow-md">Yes, it's me</button>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 z-[130] flex flex-col gap-3 pointer-events-none sm:max-w-sm"></div>
+
+    <script>
+        const appState = {
+            currentUser: null,
+            myTrips: [],
+            properties: [],
+            activeResort: null
+        };
+
+        async function initApp() {
+            try {
+                const response = await fetch('/api/properties');
+                if(response.ok) {
+                    appState.properties = await response.json();
+                } else {
+                    throw new Error("Backend offline");
+                }
+            } catch (error) {
+                console.warn("Backend not detected, falling back to local memory logic.");
+                appState.properties = getFallbackProperties(); 
+            }
+            
+            renderHomeResorts();
+            setupSearch();
+            setupOTPInputs();
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('book-in').min = today;
+            document.getElementById('book-out').min = today;
+            document.getElementById('admin-property-count').innerText = appState.properties.length;
+        }
+
+        let currentAuthMode = 'login';
+        let pendingAuthData = null;
+
+        async function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.toLowerCase();
+            const name = currentAuthMode === 'signup' ? document.getElementById('auth-name').value : '';
+            
+            const btn = document.getElementById('auth-submit-btn');
+            const originalText = btn.innerText;
+            btn.innerHTML = '<span class="animate-pulse">Connecting securely...</span>';
+
+            pendingAuthData = { email, name, mode: currentAuthMode };
+
+            try {
+                const response = await fetch('/api/auth/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pendingAuthData)
+                });
+                
+                const data = await response.json();
+
+                if (!response.ok) {
+                    btn.innerHTML = originalText;
+                    return showToast('Access Denied', data.error, 'error');
+                }
+
+                transitionToVerification(email);
+
+            } catch (error) {
+                console.warn("Auth Server Offline. Triggering local mock flow.");
+                const role = email.includes('admin') ? 'admin' : 'user';
+                pendingAuthData = { name: name || email.split('@')[0], email, role };
+                transitionToVerification(email);
+            }
+        }
+
+        function transitionToVerification(email) {
+            document.getElementById('auth-main-container').classList.add('hidden');
+            document.getElementById('verify-form').classList.remove('hidden');
+            document.getElementById('verify-email-display').innerText = email;
+            
+            setTimeout(() => document.querySelector('.otp-input').focus(), 100);
+
+            simulatePushNotification();
+        }
+
+        async function handleVerify(e) {
+            e.preventDefault();
+            const inputs = document.querySelectorAll('.otp-input');
+            const code = Array.from(inputs).map(i => i.value).join('');
+            
+            if (code.length < 4) return showToast('Invalid Code', 'Please enter the 4-digit code.', 'error');
+            
+            const btn = document.getElementById('verify-submit-btn');
+            btn.innerHTML = '<span class="animate-pulse">Verifying...</span>';
+
+            completeLoginProcess({ email: pendingAuthData.email, code: code, isPushApproval: false }, btn);
+        }
+
+        async function approvePush() {
+            hidePushPrompt();
+            const btn = document.getElementById('verify-submit-btn');
+            if (btn) btn.innerHTML = '<span class="animate-pulse">Verifying via device...</span>';
+            completeLoginProcess({ email: pendingAuthData.email, isPushApproval: true }, btn);
+        }
+
+        function rejectPush() {
+            hidePushPrompt();
+            showToast('Login Blocked', 'You rejected the login request.', 'error');
+            closeAuthModal();
+        }
+
+        async function completeLoginProcess(payload, btn) {
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    appState.currentUser = data.user;
+                    finalizeLoginUI();
+                } else {
+                    if (btn) btn.innerHTML = 'Verify Code';
+                    showToast('Verification Failed', data.error, 'error');
+                }
+            } catch (error) {
+                if (payload.isPushApproval || payload.code.length === 4) {
+                    appState.currentUser = pendingAuthData;
+                    finalizeLoginUI();
+                } else {
+                    if (btn) btn.innerHTML = 'Verify Code';
+                    showToast('Error', 'Verification failed locally.', 'error');
+                }
+            }
+        }
+
+        function finalizeLoginUI() {
+            updateHeaderUI();
+            closeAuthModal();
+            fetchBookings();
+            showToast('Success', `Logged in securely as ${appState.currentUser.role === 'admin' ? 'Administrator' : appState.currentUser.name}.`);
+            if(appState.currentUser.role === 'admin') navigate('admin');
+        }
+
+        function handleLogout() {
+            appState.currentUser = null;
+            appState.myTrips = [];
+            updateHeaderUI();
+            navigate('home');
+            showToast('Logged Out', 'You have been successfully logged out.');
+        }
+
+        // --- FETCH TRIPS FROM BACKEND ---
+        async function fetchBookings() {
+            if (!appState.currentUser) return;
+            
+            try {
+                const url = `/api/bookings?email=${appState.currentUser.email}&role=${appState.currentUser.role}`;
+                const response = await fetch(url);
+                if(response.ok) {
+                    appState.myTrips = await response.json();
+                }
+            } catch (error) {
+                // Fails silently in local mode, uses existing memory appState.myTrips
+            }
+
+            if (appState.currentUser.role === 'admin') {
+                updateAdminStats();
+            } else {
+                renderTrips();
+            }
+        }
+
+        async function processBooking() {
+            if (!appState.currentUser) {
+                showToast('Authentication Required', 'Please log in to submit a booking request.', 'info');
+                return openAuthModal('login');
+            }
+            if (appState.currentUser.role === 'admin') {
+                return showToast('Action Denied', 'Administrators cannot book properties. Use an employee account.', 'info');
+            }
+
+            const checkIn = document.getElementById('book-in').value;
+            const checkOut = document.getElementById('book-out').value;
+
+            if (!checkIn || !checkOut) return showToast('Missing Details', 'Please select both Check-in and Check-out dates.', 'info');
+            if (new Date(checkOut) <= new Date(checkIn)) return showToast('Invalid Dates', 'Check-out must be after Check-in.', 'info');
+
+            const btn = document.getElementById('confirm-booking-btn');
+            btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            const payload = {
+                propertyName: appState.activeResort.name,
+                location: appState.activeResort.location,
+                date: checkIn,
+                userEmail: appState.currentUser.email,
+                userName: appState.currentUser.name
+            };
+
+            try {
+                const response = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    showToast('Success', 'Reservation submitted!');
+                    fetchBookings(); 
+                    resetBookingBtn(btn);
+                    navigate('trips');
+                } else {
+                    throw new Error("Server rejected booking");
+                }
+            } catch (error) {
+                const newTrip = {
+                    id: Date.now(),
+                    property: payload.propertyName,
+                    location: payload.location,
+                    date: payload.date,
+                    userName: payload.userName,
+                    status: 'Pending HR Approval'
+                };
+                appState.myTrips.push(newTrip);
+                
+                showToast('Request Submitted', `(Offline) Reservation for ${payload.propertyName} is pending.`);
+                resetBookingBtn(btn);
+                renderTrips();
+                updateAdminStats();
+                navigate('trips');
+            }
+        }
+
+        function resetBookingBtn(btn) {
+            btn.innerHTML = 'Request Sent!';
+            btn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'opacity-80', 'cursor-not-allowed');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            setTimeout(() => {
+                btn.innerHTML = 'Request Reservation';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                document.getElementById('book-in').value = '';
+                document.getElementById('book-out').value = '';
+            }, 2000);
+        }
+
+        function renderHomeResorts() {
+            const grid = document.getElementById('resorts-grid');
+            grid.innerHTML = '';
+            
+            appState.properties.forEach(resort => {
+                const amenitiesHtml = resort.amenities.slice(0,3).map(a => `<span class="px-2 py-1 bg-slate-50 border border-slate-100 text-xs font-medium text-slate-600 rounded-md">${a}</span>`).join('');
+                
+                grid.innerHTML += `
+                <div class="resort-card bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all border border-white/20 group flex flex-col transform hover:-translate-y-1">
+                    <div class="relative h-56 overflow-hidden cursor-pointer bg-slate-800" onclick="openResortDetails('${resort.id}')">
+                        <img src="${resort.img}" onerror="this.src='https://placehold.co/800x600/1e293b/ffffff?text=Image+Unavailable'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">${resort.location}</div>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <div class="flex justify-between items-start mb-2 cursor-pointer" onclick="openResortDetails('${resort.id}')">
+                            <h3 class="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors">${resort.name}</h3>
+                        </div>
+                        <div class="flex items-center mb-4">
+                            <span class="text-amber-400 text-sm tracking-widest">★★★★★</span>
+                            <span class="text-xs font-medium text-slate-500 ml-2">(${resort.rating}/5 - ${resort.reviewCount} reviews)</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 flex-grow">${resort.shortDesc}</p>
+                        <div class="flex flex-wrap gap-2 mb-6">${amenitiesHtml}</div>
+                        <button onclick="openResortDetails('${resort.id}')" class="w-full py-2.5 bg-slate-900 hover:bg-blue-600 text-white rounded-xl text-sm font-semibold transition-colors mt-auto shadow-md">View Details & Book</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function renderTrips() {
+            const container = document.getElementById('trips-container');
+            const emptyState = document.getElementById('empty-trips');
+            
+            if(appState.myTrips.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            container.innerHTML = '';
+
+            appState.myTrips.forEach(trip => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-3xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full flex items-center"><span class="w-2 h-2 rounded-full bg-amber-500 mr-2 animate-pulse"></span>${trip.status || 'Pending'}</span>
+                        <span class="text-slate-400 text-sm font-mono bg-slate-50 px-2 py-1 rounded">#${trip.id.toString().slice(-4)}</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-1">${trip.property}</h3>
+                    <p class="text-sm text-slate-500 mb-6 flex items-center">📍 ${trip.location}</p>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Reserved Check-in</p>
+                        <p class="text-slate-800 font-semibold mt-1">${new Date(trip.date).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateAdminStats() {
+            const count = appState.myTrips.length;
+            const countEl = document.getElementById('admin-booking-count');
+            const logEl = document.getElementById('admin-activity-log');
+            
+            if(countEl) countEl.innerText = count;
+            
+            if(count > 0 && logEl) {
+                const latest = appState.myTrips[appState.myTrips.length - 1];
+                logEl.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 bg-white rounded-2xl border border-slate-200 shadow-sm text-left mb-4">
+                        <div>
+                            <p class="text-base font-bold text-slate-800">New Request: ${latest.property}</p>
+                            <p class="text-sm text-slate-500 mt-1">Requested by <span class="font-medium text-slate-700">${latest.userName || 'Employee'}</span> for ${new Date(latest.date).toLocaleDateString()}</p>
+                        </div>
+                        <div class="mt-4 sm:mt-0 flex gap-2">
+                            <button class="px-4 py-2 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 font-bold text-sm rounded-xl transition-colors">Approve</button>
+                            <button class="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold text-sm rounded-xl transition-colors">Review</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function openResortDetails(id) {
+            const resort = appState.properties.find(r => r.id === id);
+            if(!resort) return;
+            appState.activeResort = resort;
+
+            document.getElementById('detail-title').innerText = resort.name;
+            document.getElementById('detail-loc-text').innerText = resort.location;
+            document.getElementById('detail-rating-text').innerText = `${resort.rating} (${resort.reviewCount} reviews)`;
+            
+            document.getElementById('detail-image-main').src = resort.images && resort.images.length > 0 ? resort.images[0] : resort.img;
+            document.getElementById('detail-image-side1').src = resort.images && resort.images.length > 1 ? resort.images[1] : resort.img;
+            document.getElementById('detail-image-side2').src = resort.images && resort.images.length > 2 ? resort.images[2] : resort.img;
+            
+            document.getElementById('detail-desc').innerText = resort.longDesc;
+            
+            document.getElementById('detail-amenities').innerHTML = resort.amenities.map(a => 
+                `<div class="flex items-center text-slate-700 bg-white p-3 rounded-xl border border-slate-100 shadow-sm"><span class="font-medium">${a}</span></div>`
+            ).join('');
+
+            document.getElementById('detail-reviews').innerHTML = resort.reviews.map(r => `
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold mr-3">${r.name.charAt(0)}</div>
+                            <h4 class="font-bold text-slate-900">${r.name}</h4>
+                        </div>
+                        <span class="text-amber-500 tracking-widest text-sm">★★★★★</span>
+                    </div>
+                    <p class="text-slate-600 italic">"${r.text}"</p>
+                </div>
+            `).join('');
+
+            navigate('resort');
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            if(searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase();
+                    const cards = document.querySelectorAll('.resort-card');
+                    cards.forEach(card => {
+                        const text = card.innerText.toLowerCase();
+                        card.style.display = text.includes(searchTerm) ? 'flex' : 'none';
+                    });
+                });
+            }
+        }
+
+        function setupOTPInputs() {
+            const inputs = document.querySelectorAll('.otp-input');
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    if (e.target.value.length > 1) e.target.value = e.target.value.slice(0, 1);
+                    if (e.target.value.length === 1 && index < inputs.length - 1) inputs[index + 1].focus();
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && index > 0) inputs[index - 1].focus();
+                });
+            });
+        }
+
+        function simulatePushNotification() {
+            const pushUI = document.getElementById('push-prompt');
+            setTimeout(() => {
+                pushUI.classList.remove('translate-x-[120%]', 'opacity-0');
+                pushUI.classList.add('translate-x-0', 'opacity-100');
+            }, 1200);
+        }
+
+        function hidePushPrompt() {
+            const pushUI = document.getElementById('push-prompt');
+            pushUI.classList.remove('translate-x-0', 'opacity-100');
+            pushUI.classList.add('translate-x-[120%]', 'opacity-0');
+        }
+
+        function navigate(viewId, scrollToResorts = false) {
+            document.querySelectorAll('.page-view').forEach(el => el.classList.add('view-hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('view-hidden');
+            appState.currentView = viewId;
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.getAttribute('data-target') === viewId) {
+                    link.classList.add('text-blue-700', 'bg-white', 'shadow-sm', 'border-slate-100');
+                    link.classList.remove('text-slate-600', 'hover:bg-white/60', 'border-transparent');
+                } else {
+                    link.classList.remove('text-blue-700', 'bg-white', 'shadow-sm', 'border-slate-100');
+                    link.classList.add('text-slate-600', 'hover:bg-white/60', 'border-transparent');
+                }
+            });
+
+            closeMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (viewId === 'home' && scrollToResorts) {
+                setTimeout(() => document.getElementById('resorts').scrollIntoView({ behavior: 'smooth' }), 100);
+            }
+            if(viewId === 'trips') fetchBookings();
+        }
+
+        function updateHeaderUI() {
+            const user = appState.currentUser;
+            if (user) {
+                document.getElementById('auth-out-desktop').classList.add('hidden');
+                document.getElementById('auth-out-mobile').classList.add('hidden');
+                document.getElementById('auth-in-desktop').classList.remove('hidden');
+                document.getElementById('header-user-name').innerText = user.name;
+                
+                const avatarColor = user.role === 'admin' ? '0f172a' : '0284c7';
+                document.getElementById('desktop-avatar').src = `https://ui-avatars.com/api/?name=${user.name}&background=${avatarColor}&color=fff`;
+                document.getElementById('mobile-avatar').src = `https://ui-avatars.com/api/?name=${user.name}&background=${avatarColor}&color=fff`;
+
+                document.getElementById('auth-in-mobile').classList.remove('hidden');
+                document.getElementById('mobile-user-name').innerText = user.name;
+                document.getElementById('mobile-user-role').innerText = user.role === 'admin' ? 'Admin Portal' : 'Employee Portal';
+                document.getElementById('auth-logout-mobile').classList.remove('hidden');
+
+                if (user.role === 'admin') {
+                    document.getElementById('nav-admin').classList.remove('view-hidden');
+                    document.getElementById('mobile-nav-admin').classList.remove('hidden');
+                    document.getElementById('nav-trips').classList.add('view-hidden');
+                    document.getElementById('mobile-nav-trips').classList.add('hidden');
+                } else {
+                    document.getElementById('nav-admin').classList.add('view-hidden');
+                    document.getElementById('mobile-nav-admin').classList.add('hidden');
+                    document.getElementById('nav-trips').classList.remove('view-hidden');
+                    document.getElementById('mobile-nav-trips').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('auth-out-desktop').classList.remove('hidden');
+                document.getElementById('auth-out-mobile').classList.remove('hidden');
+                document.getElementById('auth-in-desktop').classList.add('hidden');
+                document.getElementById('auth-in-mobile').classList.add('hidden');
+                document.getElementById('auth-logout-mobile').classList.add('hidden');
+                document.getElementById('nav-admin').classList.add('view-hidden');
+                document.getElementById('mobile-nav-admin').classList.add('hidden');
+                document.getElementById('nav-trips').classList.add('view-hidden');
+                document.getElementById('mobile-nav-trips').classList.add('hidden');
+            }
+        }
+
+        const menuButton = document.getElementById('menuButton');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        const authModal = document.getElementById('auth-modal');
+
+        function openMenu() { dropdownMenu.classList.remove('hidden', 'dropdown-exit'); void dropdownMenu.offsetWidth; dropdownMenu.classList.add('dropdown-enter-active'); }
+        function closeMenu() { dropdownMenu.classList.remove('dropdown-enter-active'); dropdownMenu.classList.add('dropdown-exit'); setTimeout(() => { if(dropdownMenu.classList.contains('dropdown-exit')) dropdownMenu.classList.add('hidden'); }, 150); }
+        menuButton.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.contains('hidden') ? openMenu() : closeMenu(); });
+        document.addEventListener('click', (e) => { if (!dropdownMenu.contains(e.target) && !menuButton.contains(e.target) && !dropdownMenu.classList.contains('hidden')) closeMenu(); });
+
+        function openAuthModal(mode) {
+            currentAuthMode = mode;
+            updateAuthModalUI();
+            
+            document.getElementById('auth-main-container').classList.remove('hidden');
+            document.getElementById('verify-form').classList.add('hidden');
+            hidePushPrompt();
+            
+            authModal.classList.remove('view-hidden');
+            closeMenu();
+        }
+
+        function closeAuthModal() {
+            authModal.classList.add('view-hidden');
+            document.getElementById('auth-form').reset();
+            document.getElementById('verify-form').reset();
+            hidePushPrompt();
+        }
+
+        function toggleAuthMode() {
+            currentAuthMode = currentAuthMode === 'login' ? 'signup' : 'login';
+            updateAuthModalUI();
+        }
+
+        function updateAuthModalUI() {
+            const isLogin = currentAuthMode === 'login';
+            document.getElementById('auth-title').innerText = isLogin ? 'Welcome Back' : 'Create Account';
+            document.getElementById('auth-submit-btn').innerText = isLogin ? 'Log in' : 'Create Account';
+            document.getElementById('auth-toggle-text').innerText = isLogin ? "Don't have an account?" : "Already have an account?";
+            document.getElementById('auth-toggle-btn').innerText = isLogin ? 'Sign up' : 'Log in';
+            
+            if(isLogin) {
+                document.getElementById('auth-name-field').classList.add('hidden');
+                document.getElementById('auth-name').removeAttribute('required');
+            } else {
+                document.getElementById('auth-name-field').classList.remove('hidden');
+                document.getElementById('auth-name').setAttribute('required', 'true');
+            }
+        }
+
+        function showToast(title, message, type='success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            toast.className = `bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xl rounded-2xl p-4 flex items-start max-w-sm w-full toast-enter pointer-events-auto`;
+            toast.innerHTML = `<div class="flex-shrink-0 mr-3 mt-0.5 text-blue-600"><span class="text-xl leading-none">${icon}</span></div><div><h4 class="text-sm font-bold text-slate-900">${title}</h4><p class="text-sm text-slate-600 mt-1 leading-relaxed">${message}</p></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; toast.style.transition = 'all 0.4s ease-in'; setTimeout(() => toast.remove(), 400); }, 4000);
+        }
+
+        function getFallbackProperties() {
+            return [
+                {
+                    id: 'r1', name: 'Walwhan Lake Retreat', location: 'Lonavala, MH', rating: 4.9, reviewCount: 124,
+                    shortDesc: 'A serene corporate retreat overlooking the historic Walwhan Dam.',
+                    longDesc: 'Experience the ultimate executive getaway at the Walwhan Lake Retreat. Featuring sprawling manicured lawns and state-of-the-art conference facilities, this property is engineered for high-level corporate offsites and premium employee vacations. Professional amenities include a 12-seat executive boardroom with Cisco telepresence, a 24/7 dedicated concierge, enterprise-grade fiber Wi-Fi, and a private dining area serving custom-catered corporate menus.',
+                    img: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&q=80&w=1200',
+                    images: [
+                        'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&q=80&w=1200',
+                        'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&q=80&w=800',
+                        'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&q=80&w=800'
+                    ],
+                    amenities: ['🛏️ 4 Bedrooms', '👥 8 Guests', '👔 Executive Boardroom', '📶 Fiber Wi-Fi', '🏊 Private Pool', '🍽️ Corporate Catering'],
+                    reviews: [{ name: 'Amit K.', text: 'Absolutely brilliant stay. The boardroom was perfect for our strategy meeting.', rating: 5 }]
+                },
+                {
+                    id: 'r2', name: 'Mulshi Eco Guest House', location: 'Mulshi, MH', rating: 4.8, reviewCount: 210,
+                    shortDesc: 'LEED-certified eco-retreat at the Mulshi catchment area for team building.',
+                    longDesc: 'Built with rigorous corporate sustainability in mind, the Mulshi Eco Guest House offers a perfect blend of modern executive comfort and natural immersion. Nestled deep in the forest near the catchment area, this LEED-certified facility boasts solar-powered climate control, carbon-neutral meeting spaces, outdoor team-building obstacle courses, and a farm-to-table corporate dining experience.',
+                    img: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?auto=format&fit=crop&q=80&w=1200',
+                    images: [
+                        'https://images.unsplash.com/photo-1587061949409-02df41d5e562?auto=format&fit=crop&q=80&w=1200',
+                        'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&q=80&w=800',
+                        'https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&q=80&w=800'
+                    ],
+                    amenities: ['🛏️ 5 Bedrooms', '👥 10 Guests', '🌲 Team Building', '☀️ LEED Certified', '🥗 Organic Dining', '🔥 Fire Pit'],
+                    reviews: [{ name: 'Rohan D.', text: 'A truly peaceful escape. The sustainability initiatives align perfectly with our CSR goals.', rating: 5 }]
+                },
+                {
+                    id: 'r3', name: 'Bhivpuri Nature Estate', location: 'Karjat, MH', rating: 4.7, reviewCount: 89,
+                    shortDesc: 'Highly secure Western Ghats estate with wellness facilities and private pool.',
+                    longDesc: 'The Bhivpuri Nature Estate is designed for executive wellness and privacy. Located at the foothills of the Sahyadris, the estate operates within a high-security perimeter. Beyond guided treks to nearby waterfalls, the facility offers a dedicated corporate wellness center, an outdoor amphitheater for informal presentations, and a temperature-controlled pool for post-meeting relaxation.',
+                    img: 'https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4?auto=format&fit=crop&q=80&w=1200',
+                    images: [
+                        'https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4?auto=format&fit=crop&q=80&w=1200',
+                        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
+                        'https://images.unsplash.com/photo-1538060320847-ec2b0058e079?auto=format&fit=crop&q=80&w=800'
+                    ],
+                    amenities: ['🛏️ 3 Bedrooms', '👥 6 Guests', '🛡️ High Security', '🧘 Wellness Center', '🏊 Temperature Pool', '🎭 Amphitheater'],
+                    reviews: [{ name: 'Karan M.', text: 'Unmatched privacy and security. The wellness amenities were exceptional.', rating: 5 }]
+                },
+                {
+                    id: 'r4', name: 'Maithon Lakeside Villa', location: 'Maithon, JH', rating: 4.6, reviewCount: 65,
+                    shortDesc: 'VIP lakeside villa offering secure access near the Maithon Power Station.',
+                    longDesc: 'Overlooking the vast expanse of the Maithon Dam reservoir, this VIP villa offers a spectacular vantage point for sunrises and sunsets. Designed for visiting dignitaries and senior executives overseeing the nearby Power Station, the property features secure document vaults, private motorized watercraft access for discreet transit, and a soundproofed executive lounge.',
+                    img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=1200',
+                    images: [
+                        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=1200',
+                        'https://images.unsplash.com/photo-1600607687920-4e2a09be1587?auto=format&fit=crop&q=80&w=800',
+                        'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&q=80&w=800'
+                    ],
+                    amenities: ['🛏️ 2 VIP Suites', '👥 4 Guests', '🚤 Private Transit', '🔒 Secure Vaults', '🛋️ Exec Lounge', '📶 Wi-Fi'],
+                    reviews: [{ name: 'Sanjay B.', text: 'Perfect base for site visits. Highly professional and discreet staff.', rating: 5 }]
+                },
+                {
+                    id: 'r5', name: 'Coastal Transit House', location: 'Trombay, MH', rating: 4.5, reviewCount: 156,
+                    shortDesc: 'Premium urban transit accommodation featuring biometric access and meeting pods.',
+                    longDesc: 'Designed primarily for executives on short official visits to the Trombay facility, the Coastal Transit House provides unmatched corporate convenience. It features biometric room access, soundproofed meeting pods for confidential calls, dry-cleaning services, and N+1 redundant power backup to ensure absolute business continuity. Though business-focused, the coastal view offers a relaxing backdrop.',
+                    img: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&q=80&w=1200',
+                    images: [
+                        'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&q=80&w=1200',
+                        'https://images.unsplash.com/photo-1497362943212-0738d8f07504?auto=format&fit=crop&q=80&w=800',
+                        'https://images.unsplash.com/photo-1552321554-5d5d852cc53b?auto=format&fit=crop&q=80&w=800'
+                    ],
+                    amenities: ['🛏️ 1 Bedroom', '👥 2 Guests', '👁️ Biometric Access', '🎙️ Meeting Pods', '⚡ Power Backup', '👔 Dry-Cleaning'],
+                    reviews: [{ name: 'Vikram S.', text: 'Highly efficient setup for business travelers. The meeting pods are a great addition.', rating: 5 }]
+                },
+                {
+                    id: 'r6', name: 'Bhira Valley Resort', location: 'Bhira, MH', rating: 4.9, reviewCount: 112,
+                    shortDesc: 'Corporate wilderness training facility with luxury glamping and satellite redundancy.',
+                    longDesc: 'The Bhira Valley Resort is the ultimate destination for executive wilderness training and dynamic team building. Situated right next to the Kundalika river, guests have access to white-water rafting under the guidance of certified professional trainers. The resort features luxury corporate glamping pods, satellite internet redundancy for off-grid connectivity, and a dedicated outdoor amphitheater.',
+                    img: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&q=80&w=1200',
+                    images: [
+                        'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&q=80&w=1200',
+                        'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&q=80&w=800',
+                        'https://images.unsplash.com/photo-1533633020615-388bd0e6c5ac?auto=format&fit=crop&q=80&w=800'
+                    ],
+                    amenities: ['🛏️ 4 Luxury Pods', '👥 8 Guests', '📡 Satellite Web', '🛶 Guided Rafting', '🧗 Team Training', '🔥 Campfire'],
+                    reviews: [{ name: 'Neha G.', text: 'The guided team training was exhilarating! The luxury pods are very well equipped.', rating: 5 }]
+                }
+            ];
+        }
+
+        // Boot the app
+        initApp();
+
+    </script>
+</body>
+</html>
